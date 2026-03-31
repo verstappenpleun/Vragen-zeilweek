@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CWO Kielboot Trainer - Katwijkse Zeeverkenners</title>
+    <style>
+        :root {
+            --primary: #004d99; /* Nautisch blauw */
+            --secondary: #ffcc00; /* Geel accent */
+            --light: #f4f4f9;
+            --text: #333;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light);
+            color: var(--text);
+        }
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+        }
+        nav {
+            display: flex;
+            justify-content: center;
+            background-color: #003366;
+            padding: 0.5rem;
+        }
+        nav button {
+            background: none;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        nav button:hover, nav button.active {
+            background-color: var(--secondary);
+            color: var(--primary);
+            font-weight: bold;
+        }
+        main {
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .section {
+            display: none; /* Verbergt secties standaard */
+        }
+        .section.active {
+            display: block; /* Toont actieve sectie */
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            border-left: 5px solid var(--primary);
+        }
+        .question {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .answer {
+            display: none;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+            color: var(--primary);
+        }
+        .card.open .answer {
+            display: block;
+        }
+        .info-box {
+            background-color: #e6f2ff;
+            border-left: 5px solid var(--primary);
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>CWO Kielboot Trainer</h1>
+    <p>Gebaseerd op het Instructieboek Katwijkse Zeeverkenners</p>
+</header>
+
+<nav>
+    <button onclick="showSection('home')" class="active">Home</button>
+    <button onclick="showSection('kb2')">Kielboot II</button>
+    <button onclick="showSection('kb3')">Kielboot III</button>
+</nav>
+
+<main>
+    <!-- HOME SECTION -->
+    <div id="home" class="section active">
+        <div class="info-box">
+            <h3>Welkom bij de CWO Trainer</h3>
+            <p>Deze website helpt je bij het leren voor je Kielboot diploma's. De stof is gebaseerd op het officiële instructieboek.</p>
+            <ul>
+                <li><strong>Kielboot II:</strong> Focus op basisregels, knopen en zeiltheorie (II & III pijl).</li>
+                <li><strong>Kielboot III:</strong> Focus op alle stof, inclusief complexe lichten, stabiliteit en bijzondere manoeuvres (III pijl).</li>
+            </ul>
+        </div>
+        <p>Klik in het menu hierboven om te beginnen met oefenen. Klik op een vraag om het antwoord te zien.</p>
+    </div>
+
+    <!-- KIELBOOT II SECTION -->
+    <div id="kb2" class="section">
+        <h2>Oefenvragen Kielboot II</h2>
+        <p>Deze vragen behandelen de stof gemarkeerd met "II & III".</p>
+        <div id="questions-kb2"></div>
+    </div>
+
+    <!-- KIELBOOT III SECTION -->
+    <div id="kb3" class="section">
+        <h2>Oefenvragen Kielboot III</h2>
+        <p>Deze vragen behandelen de geavanceerde stof gemarkeerd met "III" en herhaling.</p>
+        <div id="questions-kb3"></div>
+    </div>
+</main>
+
+<footer>
+    &copy; 2023 CWO Studiehulp - Bron: Instructieboek Katwijkse Zeeverkenners
+</footer>
+
+<script>
+    // DATA: De vragen en antwoorden uit onze conversatie
+    const questionsKB2 = [
+        {q: "Wie is aan boord altijd verantwoordelijk voor het naleven van de regels?", a: "De schipper (ook als hij niet zelf stuurt)."},
+        {q: "Wat is de minimumleeftijd voor het besturen van een open motorboot die sneller kan varen dan 13 km/u?", a: "12 jaar (voor een open boot < 7m)."},
+        {q: "Welke voorrangsregel geldt er als twee zeilboten elkaar kruisen met het zeil over een verschillende boeg?", a: "Zeil over bakboord gaat voor zeil over stuurboord."},
+        {q: "Wie moet er wijken als een zeilboot en een motorboot elkaar op kruisende koers naderen?", a: "De motorboot moet wijken (klein motorschip wijkt voor zeilboot)."},
+        {q: "Welke term wordt gebruikt voor de zijde van de boot waar de wind vandaan komt?", a: "Hogerwal (of de hoge kant/loefzijde)."},
+        {q: "Wat betekent de term 'loefgierig' bij een zeilboot?", a: "Dat de boot de neiging heeft om automatisch naar de wind toe te draaien."},
+        {q: "Aan welke zijde van de vaarweg staan de rode tonnen als je stroomafwaarts vaart?", a: "Aan stuurboordzijde (rechts)."},
+        {q: "Welke verlichting moet een klein motorschip 's nachts minimaal voeren?", a: "Boordlichten (rood/groen) en een wit toplicht (of wit rondom schijnend licht)."},
+        {q: "Wat betekent het geluidssein van één korte stoot?", a: "Ik ga stuurboord uit."},
+        {q: "Met welke knoop maak je de boot vast aan een paal of ring?", a: "De mastworp."},
+        {q: "Wat is de betekenis van een bord met een rode rand en een horizontale rode en witte baan?", a: "In-, uit- of doorvaren verboden."},
+        {q: "Wie heeft er voorrang op een kruising tussen een hoofdvaarwater en een nevenvaarwater?", a: "Het schip op het hoofdvaarwater."},
+        {q: "Hoe noem je het ophalen van de zeilen in zeemanstaal?", a: "Hijsen."},
+        {q: "Welke manoeuvre gebruik je om aan te leggen aan hogerwal waarbij je de zeilen viert om snelheid te minderen?", a: "Een sliplanding."},
+        {q: "Wat betekent het commando 'ree' tijdens het zeilen?", a: "Het commando dat je gaat wenden (overstag gaan)."},
+        {q: "Welke kleur licht heeft het boordlicht aan stuurboordzijde?", a: "Groen."},
+        {q: "Wat moet een oplopend schip altijd doen ten opzichte van het opgelopen schip?", a: "De oploper moet wijken voor het opgelopen schip."},
+        {q: "Wat is de functie van de 'hoge kant' tijdens het zeilen?", a: "Het tegengaan van het hellen van de boot (gewicht verplaatsen)."},
+        {q: "Hoe heet het onderdeel waarmee je het grootzeil hijst?", a: "De grootzeilval (of piekenval/klauwval)."},
+        {q: "Wat betekent het als een zeilboot 'over bakboord' vaart?", a: "Dat het grootzeil aan de bakboordzijde staat (wind van stuurboord)."},
+        // ... (Je kunt hier de rest van de 40 vragen uit de tabel plakken)
+        {q: "Welke koers vaar je als de wind recht van achteren komt?", a: "Voor de wind."} 
+    ];
+
+    const questionsKB3 = [
+        {q: "Wat gebeurt er met de stabiliteit als het zwaartepunt van de boot voorbij het drukkingspunt draait?", a: "De boot slaat om (het oprichtend koppel wordt te klein/negatief)."},
+        {q: "Welke lichten voert een groot zeilschip (langer dan 20 meter) 's nachts?", a: "Twee rondom schijnende toplichten: Rood boven Groen (+ boord/heklicht)."},
+        {q: "Wat is het verschil tussen ware wind en schijnbare wind?", a: "Schijnbare wind is de optelsom van ware wind en vaartwind."},
+        {q: "Wat betekent het als de wind 'ruimt'?", a: "De wind draait met de klok mee (naar rechts)."},
+        {q: "Welk dagteken voert een sleepboot die een grote sleep trekt?", a: "Een geel-zwart-witte cilinder (sleep voert gele bol)."},
+        {q: "Wat betekent het geluidssein 'reeks zeer korte stoten' op het water?", a: "Gevaar voor aanvaring (of 'blijf weg')."},
+        {q: "Hoe herken je 's nachts een vrijvarende veerpont aan de verlichting?", a: "Aan de lichtencombinatie Groen-Wit (boven elkaar)."},
+        {q: "Wie heeft voorrang bij een engte als een stroomafwaarts en een stroomopwaarts schip elkaar naderen?", a: "Het schip dat stroomafwaarts vaart gaat voor."},
+        {q: "Wat is de functie van de 'dode hoek' bij een groot vrachtschip?", a: "Het gebied voor de boeg dat de schipper niet kan zien."},
+        {q: "Welke manoeuvre voer je uit bij een 'Man Overboord' situatie volgens de CWO-eisen?", a: "Afvallen, stukje doorvaren, oploeven, overstag, aan loefzijde binnenhalen."},
+        {q: "Wat is het specifieke nadeel van een Danforthanker bij het ophalen?", a: "Het kan zich zo diep ingraven dat het moeilijk op te halen is."},
+        {q: "Hoe voer je een 'achtergrondpeiling' uit om te controleren of je anker houdt?", a: "Door twee vaste punten op de wal op één lijn te houden (in transito)."},
+        {q: "Wat betekent een bord met twee gele ruiten boven elkaar bij een brug?", a: "Doorvaart toegestaan, maar tegenliggende doorvaart verboden."},
+        {q: "Welke lichten toont een snel motorschip tijdens de vaart?", a: "Twee krachtige gele flikkerlichten."},
+        {q: "Wat is 'gieren' tijdens het slepen van een vlet?", a: "Het heen en weer gaan van de gesleepte boot achter de sleepboot."},
+        {q: "Hoe voorkom je gieren bij de gesleepte boot?", a: "Door te slepen met een kruislijn of sleepoog op achterdek."},
+        {q: "Wat is het effect van het verplaatsen van het zeilpunt naar achteren op de bestuurbaarheid?", a: "De boot wordt loefgieriger."},
+        {q: "Welk sein geef je bij mist als zeilschip?", a: "Eén lange stoot per minuut."},
+        {q: "Wat betekent het bord met de tekst 'sport' eronder?", a: "Dat kleine schepen (sport) zijn toegestaan waar een verbod geldt."},
+        {q: "Welke kleur en vorm hebben de toptekens van een west-kardinale ton?", a: "Twee kegels met punten naar elkaar toe, geel-zwart-geel."},
+        // ... (Je kunt hier de rest van de 40 vragen uit de tabel plakken)
+    ];
+
+    // Functie om vragen te tonen
+    function renderQuestions(questions, containerId) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = ""; // Leegmaken
+        questions.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <div class="question">${index + 1}. ${item.q}</div>
+                <div class="answer">${item.a}</div>
+            `;
+            // Klik event om antwoord te tonen/verbergen
+            card.onclick = () => {
+                card.classList.toggle('open');
+            };
+            container.appendChild(card);
+        });
+    }
+
+    // Functie om te wisselen tussen tabs
+    function showSection(sectionId) {
+        // Verberg alle secties
+        document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+        // Toon geselecteerde sectie
+        document.getElementById(sectionId).classList.add('active');
+        
+        // Update navigatieknoppen
+        document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+    }
+
+    // Initialiseren
+    renderQuestions(questionsKB2, 'questions-kb2');
+    renderQuestions(questionsKB3, 'questions-kb3');
+
+</script>
+
+</body>
+</html>
